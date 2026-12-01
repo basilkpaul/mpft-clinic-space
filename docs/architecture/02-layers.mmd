@@ -1,0 +1,27 @@
+flowchart TB
+    %% Project references (arrows point at the dependency)
+    api["<b>ClinicSpace.Api</b><br/>Composition root · endpoints · auth · middleware"]
+    app["<b>ClinicSpace.Application</b><br/>Use cases · validation · DTOs · interfaces<br/><i>no NuGet packages</i>"]
+    dom["<b>ClinicSpace.Domain</b><br/>Entities and business rules<br/><i>no dependencies</i>"]
+    inf["<b>ClinicSpace.Infrastructure</b><br/>EF Core SQL Server · Migrations<br/>MailKit · password hashing"]
+    web["<b>frontend</b> (React SPA)"]
+    ut["ClinicSpace.UnitTests"]
+    it["ClinicSpace.IntegrationTests<br/>(WebApplicationFactory + real SQL Server)"]
+
+    web -- "HTTP /api" --> api
+    api --> app
+    api --> inf
+    inf --> app
+    app --> dom
+    ut --> app
+    ut --> inf
+    ef["dotnet ef (design time)<br/>Microsoft.EntityFrameworkCore.Design"] -. "startup project" .-> api
+    ef -. "migrations project" .-> inf
+    it --> api
+
+    style dom fill:#fdf0e6,stroke:#ed8b00
+    style app fill:#e6f4ea,stroke:#007f3b
+    style inf fill:#f3e8f7,stroke:#7c2855
+    style api fill:#e8f1f8,stroke:#005eb8
+    style ef fill:#f0f4f5,stroke:#768692,stroke-dasharray: 4 3
+    style web fill:#e8f1f8,stroke:#005eb8,stroke-dasharray: 4 3

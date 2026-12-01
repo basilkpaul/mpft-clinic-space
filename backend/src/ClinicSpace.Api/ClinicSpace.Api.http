@@ -1,0 +1,60 @@
+# REST Client / Visual Studio / Rider HTTP file for manual API testing.
+@host = http://localhost:5080
+
+### Sign in as a requester (cookie is stored by the client)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+
+{ "email": "riley.green@example.nhs.uk", "password": "Password123!" }
+
+### Who am I?
+GET {{host}}/api/auth/me
+
+### Location hierarchy (Region -> Site -> Building)
+GET {{host}}/api/locations
+
+### Create a request
+POST {{host}}/api/requests
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+
+{
+  "costCode": "CC-1234",
+  "budgetHolderName": "Dr Priya Shah",
+  "budgetHolderEmail": "priya.shah@example.nhs.uk",
+  "buildingId": 1,
+  "start": "2027-01-15T09:00:00Z",
+  "end": "2027-01-15T12:00:00Z",
+  "sinkRequired": true,
+  "clinicalCouchRequired": false,
+  "additionalRequirements": "Hearing loop if available",
+  "termsAccepted": true
+}
+
+### My requests
+GET {{host}}/api/requests/mine
+
+### Sign in as an administrator
+POST {{host}}/api/auth/login
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+
+{ "email": "pat.jones@example.nhs.uk", "password": "AdminPass!23" }
+
+### All requests (filter / search / sort / page)
+GET {{host}}/api/admin/requests?status=Submitted&search=&sortBy=Submitted&descending=true&page=1&pageSize=20
+
+### Accept
+POST {{host}}/api/admin/requests/1/accept
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+
+{ "comment": "Room 3 reserved." }
+
+### Reject (reason required)
+POST {{host}}/api/admin/requests/3/reject
+Content-Type: application/json
+X-Requested-With: XMLHttpRequest
+
+{ "comment": "No clinical couch available on that date." }

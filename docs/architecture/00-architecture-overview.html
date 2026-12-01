@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#212b32;background:#fff}
+.page{width:1600px;padding:28px 32px}
+h1{margin:0;font-size:30px}.sub{color:#4c6272;margin:4px 0 18px;font-size:16px}
+.row{display:flex;gap:16px;align-items:stretch}
+.box{border:2px solid #005eb8;border-radius:8px;background:#fff;padding:12px 14px}
+.box h3{margin:0 0 6px;font-size:16px}.box p,.box li{margin:0;font-size:13.5px;line-height:1.45}.box ul{margin:0;padding-left:18px}
+.tag{display:inline-block;font-size:11px;font-weight:bold;padding:2px 7px;border-radius:10px;background:#005eb8;color:#fff;margin-left:6px;vertical-align:middle}
+.actor{background:#005eb8;color:#fff;border-color:#003087;text-align:center;flex:0 0 190px;display:flex;flex-direction:column;justify-content:center}
+.actor h3{font-size:17px}.actor p{color:#dbe7f3}
+.fe{background:#e8f1f8;flex:1}
+.dev{border-style:dashed;border-color:#768692;background:#f0f4f5;flex:1}
+.arrow{text-align:center;color:#425563;font-size:13px;margin:6px 0}.arrow b{font-size:22px;display:block;line-height:18px}
+.host{border:3px solid #005eb8;border-radius:12px;padding:14px;background:#fafcfe}
+.host>h2{margin:0 0 10px;font-size:19px;color:#003087}
+.pipe{display:flex;gap:6px;align-items:center;margin-bottom:14px}
+.step{flex:1;background:#f0f4f5;border:1px solid #aeb7bd;border-radius:6px;padding:8px;font-size:12.5px;text-align:center;line-height:1.35;min-height:62px;display:flex;align-items:center;justify-content:center}
+.chev{color:#768692;font-size:20px}
+.layers{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.35fr;gap:14px}
+.l-api{border-color:#005eb8;background:#e8f1f8}.l-app{border-color:#007f3b;background:#e6f4ea}.l-dom{border-color:#ed8b00;background:#fdf0e6}.l-inf{border-color:#7c2855;background:#f3e8f7}
+.code{font-family:Consolas,monospace;font-size:12.5px}
+.deps{font-size:12.5px;color:#4c6272;margin-top:10px;text-align:center}
+.ext{display:grid;grid-template-columns:1.5fr 1.1fr 1fr 1fr;gap:16px}
+.db{border-color:#b39b00;background:#fff9c4}
+.mail{border-color:#768692;background:#f0f4f5;border-style:dashed}
+.legend{margin-top:14px;font-size:12.5px;color:#4c6272;display:flex;gap:22px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style></head><body><div class="page">
+<h1>MPFT Clinic Space: architecture overview</h1>
+<div class="sub">SQL Server + EF Core code-first migrations (no Docker) · .NET 10 · React 19 · single deployable (API serves the SPA in production)</div>
+
+<div class="row">
+  <div class="box actor"><h3>Requester</h3><p>Creates requests · tracks status</p></div>
+  <div class="box fe"><h3>Browser: React 19 SPA <span class="tag">frontend/</span></h3>
+    <ul><li>TypeScript · Vite · Tailwind CSS v4 (NHS styling)</li><li>React Router pages + role route guards (UX only)</li><li>TanStack Query (API cache) · React Hook Form + Zod (validation mirrors server)</li><li>Accessible forms: error summary, labelled fields, dependent Region → Site → Building</li></ul></div>
+  <div class="box actor"><h3>Administrator</h3><p>Reviews all requests · accepts / rejects</p></div>
+</div>
+<div class="arrow"><b>⇅</b>HTTPS · JSON · HttpOnly auth cookie · <span class="code">X-Requested-With</span> header on POST · same origin</div>
+<div class="row">
+  <div class="box dev"><h3>Development</h3><p>Vite dev server <span class="code">http://localhost:5173</span> serves the SPA and proxies <span class="code">/api</span> → <span class="code">http://localhost:5080</span></p></div>
+  <div class="box dev"><h3>Production</h3><p>IIS + ASP.NET Core Module (or Azure App Service). <span class="code">npm run build:api</span> puts the SPA in the API's <span class="code">wwwroot</span>, so one site serves both</p></div>
+</div>
+<div class="arrow"><b>↓</b></div>
+
+<div class="host"><h2>ASP.NET Core host (Kestrel :5080) <span class="tag">backend/src/ClinicSpace.Api</span></h2>
+  <div class="pipe">
+    <div class="step">Exception handler<br>→ problem details</div><span class="chev">›</span>
+    <div class="step">Security headers<br>CSP · HSTS</div><span class="chev">›</span>
+    <div class="step">Static files<br>(SPA in wwwroot)</div><span class="chev">›</span>
+    <div class="step">Cookie<br>authentication</div><span class="chev">›</span>
+    <div class="step">Authorisation policies<br>RequesterOnly · AdministratorOnly</div><span class="chev">›</span>
+    <div class="step">Login rate limit<br>anti-forgery header</div><span class="chev">›</span>
+    <div class="step"><b>Minimal API endpoints</b></div>
+  </div>
+  <div class="layers">
+    <div class="box l-api"><h3>Api</h3><ul class="code"><li>/api/auth (login · logout · me)</li><li>/api/locations</li><li>/api/requests (create · mine · {id})</li><li>/api/admin/requests (list · accept · reject)</li><li>/health</li></ul><p style="margin-top:6px">Composition root · claims → <span class="code">CurrentUser</span></p></div>
+    <div class="box l-app"><h3>Application</h3><ul><li><b>RequestService</b>: create, my requests, detail (owner/admin), search, decide</li><li><b>AuthService</b>: sign in, constant-time failures</li><li>LocationService · DataSeeder</li><li>Validation · DTOs · decision email composer</li><li>Interfaces: repositories, unit of work, email, hasher</li></ul></div>
+    <div class="box l-dom"><h3>Domain</h3><ul><li><b>ClinicalSpaceRequest</b>: Submit / Accept / Reject rules, audit history, concurrency token</li><li>User (roles)</li><li>Region → Site → Building</li><li>RequestStatusChange</li></ul><p style="margin-top:6px">No dependencies</p></div>
+    <div class="box l-inf"><h3>Infrastructure</h3><ul><li><b>EF Core (SQL Server)</b>: DbContext, repositories, unit of work</li><li><b>EF Core Migrations</b>: <span class="code">InitialCreate</span> + model snapshot; <span class="code">MigrateAsync()</span> on dev start-up</li><li>IdentityPasswordHasher (PBKDF2)</li><li>Email: <b>File</b> (.eml + log) or <b>SMTP</b> (MailKit)</li></ul></div>
+  </div>
+  <div class="deps">Dependencies point inwards: Api → Application → Domain. Infrastructure implements Application interfaces and is wired up in the Api.</div>
+</div>
+<div class="arrow"><b>↓</b>Microsoft.Data.SqlClient (EF Core) · SMTP / file system</div>
+
+<div class="ext">
+  <div class="box db"><h3>Microsoft SQL Server: LocalDB, Express or Developer (installed locally, no Docker)</h3>
+    <p>Database <span class="code">MpftClinicSpace</span>: <span class="code">Users · Regions · Sites · Buildings · ClinicalSpaceRequests · RequestStatusChanges · __EFMigrationsHistory</span></p>
+    <p style="margin-top:6px">Schema from EF Core migrations. FKs, unique indexes and CHECK constraints (status values, end &gt; start, decision consistency, reason required on rejection).</p></div>
+  <div class="box mail"><h3>dotnet ef (local tool)</h3><p><span class="code">migrations add</span> · <span class="code">database update</span><br><span class="code">migrations script --idempotent</span> (DBA)<br><span class="code">migrations bundle</span> (pipeline)</p></div>
+  <div class="box mail"><h3>Email: File mode (default)</h3><p><span class="code">App_Data/emails/*.eml</span> plus the message in the API console. Opens in Outlook.</p></div>
+  <div class="box mail"><h3>Email: SMTP mode</h3><p><b>smtp4dev</b> (.NET global tool): SMTP <span class="code">:2525</span>, web inbox <span class="code">http://localhost:5001</span>. Production: Trust relay / Microsoft Graph.</p></div>
+</div>
+<div class="legend"><span><span class="sw" style="background:#e8f1f8;border:1px solid #005eb8"></span>Web / API</span><span><span class="sw" style="background:#e6f4ea;border:1px solid #007f3b"></span>Application</span><span><span class="sw" style="background:#fdf0e6;border:1px solid #ed8b00"></span>Domain</span><span><span class="sw" style="background:#f3e8f7;border:1px solid #7c2855"></span>Infrastructure</span><span><span class="sw" style="background:#fff9c4;border:1px solid #b39b00"></span>Data store</span><span>Dashed = development tooling / optional</span></div>
+</div></body></html>

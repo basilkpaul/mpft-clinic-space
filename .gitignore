@@ -1,0 +1,21 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+backend/src/ClinicSpace.Api/App_Data/
+backend/src/ClinicSpace.Api/wwwroot/
+
+# Node
+node_modules/
+frontend/dist/
+coverage/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+artifacts/

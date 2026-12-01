@@ -1,0 +1,12 @@
+flowchart LR
+    a["1. Change an entity or<br/>Persistence/Configurations"] --> b["2. dotnet ef migrations add &lt;Name&gt;<br/>(scripts/add-migration.ps1)"]
+    b --> c["3. Review generated files<br/>Persistence/Migrations/<br/>&lt;timestamp&gt;_&lt;Name&gt;.cs + Designer + Snapshot"]
+    c --> d["4. dotnet test<br/>MigrationsTests: no pending model changes<br/>Integration tests: migrate a throwaway DB"]
+    d --> e["5. Local: dotnet ef database update<br/>or just run the API (Development)"]
+    e --> f["6. Commit code + migration together"]
+    f --> g{"Deploy"}
+    g --> h["Idempotent SQL script for DBA review<br/>dotnet ef migrations script --idempotent"]
+    g --> i["Migration bundle in the pipeline<br/>efbundle.exe --connection ..."]
+    style d fill:#e6f4ea,stroke:#007f3b
+    style h fill:#fff9c4,stroke:#b39b00
+    style i fill:#fff9c4,stroke:#b39b00

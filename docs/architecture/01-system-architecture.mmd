@@ -1,0 +1,82 @@
+flowchart LR
+    %% MPFT Clinic Space - runtime architecture (SQL Server + EF Core migrations, no Docker)
+    req(["👤 Requester"]):::actor
+    adm(["👤 Administrator"]):::actor
+
+    subgraph Browser["Web browser"]
+        spa["<b>React 19 SPA</b> (TypeScript, Vite, Tailwind)<br/>Pages · React Router route guards<br/>TanStack Query · React Hook Form + Zod"]:::fe
+    end
+
+    subgraph Host["ASP.NET Core host — Kestrel :5080 (IIS in production)"]
+        direction TB
+        subgraph Pipeline["HTTP pipeline (Program.cs)"]
+            direction TB
+            p1["Exception handler → RFC 9457 problem details"]
+            p2["Security headers · HSTS (non-dev)"]
+            p3["Static files — serves built SPA from wwwroot"]
+            p4["Cookie authentication (HttpOnly, SameSite=Strict)"]
+            p5["Authorisation policies<br/>RequesterOnly · AdministratorOnly · fallback = signed in"]
+            p6["Rate limiter (login) · Anti-forgery header check"]
+            p1 --> p2 --> p3 --> p4 --> p5 --> p6
+        end
+        subgraph Api["ClinicSpace.Api — Minimal API endpoints"]
+            e1["/api/auth"]
+            e2["/api/locations"]
+            e3["/api/requests"]
+            e4["/api/admin/requests"]
+        end
+        subgraph App["ClinicSpace.Application"]
+            s1["AuthService"]
+            s2["LocationService"]
+            s3["RequestService<br/>validation · access rules"]
+            s4["DataSeeder"]
+            s5["RequestDecisionEmailComposer"]
+        end
+        subgraph Dom["ClinicSpace.Domain"]
+            d1["User · Region · Site · Building"]
+            d2["ClinicalSpaceRequest<br/>Submit / Accept / Reject rules"]
+            d3["RequestStatusChange (audit)"]
+        end
+        subgraph Infra["ClinicSpace.Infrastructure"]
+            i1["EF Core DbContext + Repositories<br/>Unit of work · concurrency token"]
+            i2["EF Core Migrations<br/>InitialCreate + model snapshot<br/>Database.MigrateAsync() on start-up"]
+            i3["IdentityPasswordHasher (PBKDF2)"]
+            i4["Email senders<br/>File (.eml) · SMTP (MailKit)"]
+        end
+        Pipeline --> Api --> App --> Dom
+        App -. "interfaces implemented by" .-> Infra
+    end
+
+    subgraph Data["Microsoft SQL Server (LocalDB / Express / Developer)"]
+        db[("MpftClinicSpace<br/>Users · Regions · Sites · Buildings<br/>ClinicalSpaceRequests · RequestStatusChanges<br/>__EFMigrationsHistory")]:::db
+    end
+
+    subgraph Mail["Email (development)"]
+        eml["App_Data/emails/*.eml<br/>+ console log"]:::ext
+        smtp["smtp4dev (.NET tool)<br/>SMTP :2525 · inbox :5001"]:::ext
+    end
+
+    tools["dotnet ef CLI (local tool)<br/>migrations add · database update<br/>migrations script --idempotent · bundle"]:::ext
+    vite["Vite dev server :5173<br/>proxies /api (development only)"]:::ext
+
+    req --> spa
+    adm --> spa
+    spa -- "HTTPS JSON + auth cookie<br/>(same origin)" --> vite
+    vite --> Host
+    spa -. "production: same origin" .-> Host
+    i1 -- "Microsoft.Data.SqlClient" --> db
+    i2 -- "migrations (dev start-up / dotnet ef / idempotent script)" --> db
+    tools -. "design time" .-> i2
+    i4 --> eml
+    i4 --> smtp
+
+    classDef actor fill:#005eb8,color:#fff,stroke:#003087
+    classDef fe fill:#e8f1f8,stroke:#005eb8,color:#212b32
+    classDef db fill:#fff9c4,stroke:#b39b00,color:#212b32
+    classDef ext fill:#f0f4f5,stroke:#768692,color:#212b32,stroke-dasharray: 4 3
+    style Host fill:#ffffff,stroke:#005eb8,stroke-width:2px
+    style Pipeline fill:#f0f4f5,stroke:#aeb7bd
+    style Api fill:#e8f1f8,stroke:#005eb8
+    style App fill:#e6f4ea,stroke:#007f3b
+    style Dom fill:#fdf0e6,stroke:#ed8b00
+    style Infra fill:#f3e8f7,stroke:#7c2855

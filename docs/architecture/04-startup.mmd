@@ -1,0 +1,19 @@
+flowchart TB
+    start(["dotnet run (Development)"]) --> cfg["Load appsettings.json + appsettings.Development.json<br/>+ user secrets / environment variables"]
+    cfg --> q1{"Database:<br/>ApplyMigrationsOnStartup?"}
+    q1 -- yes --> mig["Database.MigrateAsync()"]
+    mig --> exists{"Database exists?"}
+    exists -- no --> create["Create database MpftClinicSpace"]
+    create --> hist
+    exists -- yes --> hist["Read dbo.__EFMigrationsHistory"]
+    hist --> pend{"Pending migrations?"}
+    pend -- yes --> apply["Apply each migration in order<br/>(own transaction) and record it in __EFMigrationsHistory"]
+    apply --> q2
+    pend -- no --> q2
+    q1 -- "no (production)" --> ext["Schema already applied by pipeline:<br/>idempotent SQL script or efbundle"]
+    ext --> q2{"Seed:Enabled?"}
+    q2 -- yes --> seed["Seed 11 regions / 22 sites / 44 buildings<br/>14 users (passwords hashed)<br/>+ sample requests (optional) — only into empty tables"]
+    q2 -- no --> run
+    seed --> run(["Listening on http://localhost:5080"])
+    style run fill:#cce5d8,stroke:#007f3b
+    style ext fill:#f0f4f5,stroke:#768692,stroke-dasharray: 4 3

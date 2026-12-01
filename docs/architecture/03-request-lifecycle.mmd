@@ -1,0 +1,39 @@
+sequenceDiagram
+    autonumber
+    actor R as Requester
+    actor A as Administrator
+    participant UI as React SPA
+    participant API as ASP.NET Core API
+    participant S as RequestService
+    participant D as ClinicalSpaceRequest (domain)
+    participant DB as SQL Server
+    participant M as Email sender
+
+    R->>UI: Complete form (cost code, budget holder, Region→Site→Building, times, sink/couch, T&Cs)
+    UI->>UI: Zod validation + error summary
+    UI->>API: POST /api/requests (cookie + X-Requested-With)
+    API->>API: Authenticate cookie · RequesterOnly policy
+    API->>S: CreateAsync(currentUser, command)
+    S->>S: Server-side validation (source of truth)
+    S->>D: Submit(...) → Status = Submitted, history entry
+    S->>DB: INSERT request + status change (one transaction)
+    API-->>UI: 201 Created + RequestDetail
+    UI-->>R: "Request submitted" in My requests
+
+    A->>UI: Open All requests → request
+    UI->>API: GET /api/admin/requests, GET /api/requests/{id}
+    A->>UI: Accept (optional comment) / Reject (reason required)
+    UI->>API: POST /api/admin/requests/{id}/accept|reject
+    API->>S: DecideAsync(admin, id, decision)
+    S->>D: Accept/Reject → status, decided by/at, new Version, history
+    S->>DB: UPDATE ... WHERE Id = @id AND Version = @original
+    alt another admin decided first
+        DB-->>S: 0 rows → concurrency conflict
+        API-->>UI: 409 Conflict (page refreshes)
+    else success
+        S->>M: Send decision email to requester (after commit)
+        M-->>S: .eml written / SMTP sent (failure logged, decision kept)
+        API-->>UI: 200 OK + updated request
+        UI-->>A: "Request accepted — email sent"
+        R->>UI: My requests shows Accepted / Rejected
+    end

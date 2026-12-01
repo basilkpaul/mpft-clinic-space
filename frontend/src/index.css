@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+/* NHS-inspired palette (https://service-manual.nhs.uk/design-system/styles/colour). */
+@theme {
+  --color-nhs-blue: #005eb8;
+  --color-nhs-dark-blue: #003087;
+  --color-nhs-text: #212b32;
+  --color-nhs-secondary: #4c6272;
+  --color-nhs-grey-4: #d8dde0;
+  --color-nhs-grey-5: #f0f4f5;
+  --color-nhs-green: #007f3b;
+  --color-nhs-red: #d5281b;
+  --color-nhs-warm-yellow: #ffb81c;
+  --color-nhs-focus: #ffeb3b;
+  --font-sans: Frutiger, Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+
+html {
+  @apply bg-nhs-grey-5 text-nhs-text antialiased;
+}
+
+/* High-visibility focus indicator, as used across NHS services. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 4px solid transparent;
+  background-color: var(--color-nhs-focus);
+  box-shadow: 0 -2px var(--color-nhs-focus), 0 4px var(--color-nhs-text);
+  color: var(--color-nhs-text);
+  text-decoration: none;
+}
+
+:where(input, select, textarea):focus-visible {
+  background-color: #fff;
+  outline: 4px solid var(--color-nhs-focus);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--color-nhs-text);
+}
+
+
+/* Reusable component styles (Tailwind v4 custom utilities). */
+@utility link {
+  @apply text-nhs-blue underline underline-offset-2 hover:text-nhs-dark-blue hover:no-underline;
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2.5 text-base font-semibold shadow-[0_4px_0_0] transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary {
+  @apply btn bg-nhs-green text-white shadow-[#00401e] hover:bg-[#00662f];
+}
+@utility btn-secondary {
+  @apply btn border-2 border-nhs-blue bg-white text-nhs-blue shadow-nhs-blue hover:bg-[#e6eff8];
+}
+@utility btn-warning {
+  @apply btn bg-nhs-red text-white shadow-[#6b140e] hover:bg-[#aa2016];
+}
+@utility card {
+  @apply rounded border border-nhs-grey-4 bg-white p-5 sm:p-6;
+}
+@utility field-input {
+  @apply block w-full rounded-none border-2 border-nhs-text bg-white px-2 py-1.5 text-base;
+}
+@utility field-input-error {
+  @apply border-nhs-red;
+}

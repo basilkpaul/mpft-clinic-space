@@ -1,0 +1,33 @@
+info: ClinicSpace.Infrastructure.Email.FileEmailSender[1646818930]
+      EMAIL (file mode) to riley.green@example.nhs.uk | Subject: Your clinical space request CSR-000005 has been accepted | Saved to: /home/claude/harness/Api/bin/Debug/net10.0/App_Data/emails/20261124-161327-610-your-clinical-space-request-csr-000005-has-been-accepted.eml
+      Dear Riley Green,
+      
+      Your clinical space request CSR-000005 has been accepted.
+      
+      Location: Sycamore House, Oswestry Community Clinic (Shropshire)
+      When:     Tue 8 Dec 2026, 09:00 to Tue 8 Dec 2026, 12:30
+      Cost code: CC-2045
+      Comment from Pat Jones: Room 2 at Sycamore House is booked for you. Key available from reception.
+      
+      View the request: http://localhost:5080/requests/5
+      
+      MPFT Clinic Space
+      This is an automated message. Please do not reply.
+      
+--
+info: ClinicSpace.Infrastructure.Email.FileEmailSender[1646818930]
+      EMAIL (file mode) to alex.evans@example.nhs.uk | Subject: Your clinical space request CSR-000003 has been rejected | Saved to: /home/claude/harness/Api/bin/Debug/net10.0/App_Data/emails/20261124-161328-309-your-clinical-space-request-csr-000003-has-been-rejected.eml
+      Dear Alex Evans,
+      
+      Your clinical space request CSR-000003 has been rejected.
+      
+      Location: Maple House, Dudley Community Hospital Site (West Midlands)
+      When:     Fri 4 Dec 2026, 10:00 to Fri 4 Dec 2026, 15:00
+      Cost code: MH-330
+      Comment from Pat Jones: No clinical rooms with a sink are free at this site on that date. Please try Rowan House.
+      
+      View the request: http://localhost:5080/requests/3
+      
+      MPFT Clinic Space
+      This is an automated message. Please do not reply.
+      

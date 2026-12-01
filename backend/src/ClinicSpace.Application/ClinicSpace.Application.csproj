@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases, validation and DTOs. Depends only on the domain and on abstractions
+       from the shared ASP.NET Core framework (DI, logging, options) - no NuGet packages. -->
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ClinicSpace.Domain\ClinicSpace.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Seeding\Data\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ClinicSpace.UnitTests" />
+  </ItemGroup>
+
+</Project>

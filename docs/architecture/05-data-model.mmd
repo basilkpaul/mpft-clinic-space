@@ -1,0 +1,67 @@
+erDiagram
+    Regions ||--o{ Sites : contains
+    Sites ||--o{ Buildings : contains
+    Users ||--o{ ClinicalSpaceRequests : "requests (RequesterId)"
+    Users |o--o{ ClinicalSpaceRequests : "decides (DecidedById)"
+    Buildings ||--o{ ClinicalSpaceRequests : "is requested in"
+    ClinicalSpaceRequests ||--|{ RequestStatusChanges : "audit trail"
+    Users ||--o{ RequestStatusChanges : "changed by"
+
+    Users {
+        int Id PK
+        nvarchar(100) FullName
+        nvarchar(254) Email
+        nvarchar(254) NormalisedEmail UK
+        nvarchar(500) PasswordHash
+        nvarchar(20) Role "Requester | Administrator"
+        bit IsActive
+        datetime2 CreatedAtUtc
+    }
+    Regions {
+        int Id PK
+        nvarchar(100) Name UK
+    }
+    Sites {
+        int Id PK
+        int RegionId FK
+        nvarchar(150) Name "unique per region"
+    }
+    Buildings {
+        int Id PK
+        int SiteId FK
+        nvarchar(150) Name "unique per site"
+    }
+    ClinicalSpaceRequests {
+        int Id PK
+        int RequesterId FK
+        nvarchar(20) CostCode
+        nvarchar(100) BudgetHolderName
+        nvarchar(254) BudgetHolderEmail
+        int BuildingId FK
+        datetime2 StartUtc
+        datetime2 EndUtc "CHECK EndUtc > StartUtc"
+        bit SinkRequired
+        bit ClinicalCouchRequired
+        nvarchar(1000) AdditionalRequirements "nullable"
+        datetime2 TermsAcceptedAtUtc
+        nvarchar(20) Status "Submitted | Accepted | Rejected"
+        int DecidedById FK "nullable"
+        datetime2 DecidedAtUtc "nullable"
+        nvarchar(500) DecisionComment "required when Rejected"
+        datetime2 CreatedAtUtc
+        datetime2 UpdatedAtUtc
+        uniqueidentifier Version "concurrency token"
+    }
+    RequestStatusChanges {
+        int Id PK
+        int RequestId FK "cascade delete"
+        nvarchar(20) FromStatus "nullable"
+        nvarchar(20) ToStatus
+        int ChangedById FK
+        datetime2 ChangedAtUtc
+        nvarchar(500) Comment "nullable"
+    }
+    __EFMigrationsHistory {
+        nvarchar(150) MigrationId PK
+        nvarchar(32) ProductVersion
+    }
