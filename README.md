@@ -1,4 +1,4 @@
-# MPFT Clinic Space (SQL Server + EF Core migrations edition)
+# MPFT Clinic Space (SQL Server + EF Core migrations)
 
 A small internal web application for requesting clinical space across MPFT sites and for administrators to accept or reject those requests. Built for the **Applications Developer (B6) practical exercise**.
 
