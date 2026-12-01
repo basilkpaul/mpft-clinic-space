@@ -513,4 +513,3 @@ All screenshots are in [`docs/screenshots`](docs/screenshots). They show the sam
 | 16 | Admin list after decisions |
 | 17–18 | Requester sees updated statuses and the decision details |
 | 19–20 | Email notifications (development `.eml` output, rendered) |
-| 21 | Mobile layout |
